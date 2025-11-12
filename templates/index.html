@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Library Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav {
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            background: #3498db;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .nav a:hover {
+            background: #2980b9;
+        }
+        
+        h1, h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #c0392b;
+        }
+        
+        .return-btn {
+            background: #27ae60;
+        }
+        
+        .return-btn:hover {
+            background: #219a52;
+        }
+        
+        .action-group {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .returned {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .not-returned {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <div class="nav">
+            <a href="/add_book">Add Book</a>
+            <a href="/add_user">Add User</a>
+            <a href="/issue_book">Issue Book</a>
+        </div>
+
+        <!-- Books Table -->
+        <h1>Books</h1>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Qty</th>
+                <th>Action</th>
+            </tr>
+            {% for b in books %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ b[1] }}</td>
+                <td>{{ b[2] }}</td>
+                <td>{{ b[3] }}</td>
+                <td>
+                    <form action="/delete_book/{{ b[0] }}" method="post" style="display:inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <!-- Users Table -->
+        <h2>Users</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Action</th>
+            </tr>
+            {% for u in users %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ u[1] }}</td>
+                <td>
+                    <form action="/delete_user/{{ u[0] }}" method="post" style="display:inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <!-- Issued Books Table -->
+        <h2>Issued Books</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Book Title</th>
+                <th>User Name</th>
+                <th>Issue Date</th>
+                <th>Return Date</th>
+                <th>Action</th>
+            </tr>
+            {% for ib in issued_books %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ books_dict[ib[1]] }}</td>
+                <td>{{ users_dict[ib[2]] }}</td>
+                <td>{{ ib[3] }}</td>
+                <td>
+                    {% if ib[4] %}
+                        <span class="status returned">{{ ib[4] }}</span>
+                    {% else %}
+                        <span class="status not-returned">Not returned</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-group">
+                        {% if not ib[4] %}
+                        <form action="/return_book" method="post" style="display:inline;">
+                            <input type="hidden" name="issue_id" value="{{ ib[0] }}">
+                            <input type="hidden" name="book_id" value="{{ ib[1] }}">
+                            <button type="submit" class="return-btn">Return</button>
+                        </form>
+                        {% endif %}
+                        <form action="/delete_issue/{{ ib[0] }}" method="post" style="display:inline;">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>
